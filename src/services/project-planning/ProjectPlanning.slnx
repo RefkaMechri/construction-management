@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="ProjectPlanning.Api/ProjectPlanning.Api.csproj" />
+  <Project Path="ProjectPlanning.Application/ProjectPlanning.Application.csproj" />
+  <Project Path="ProjectPlanning.Infrastructure/ProjectPlanning.Infrastructure.csproj" />
+</Solution>

@@ -1,0 +1,223 @@
+services:
+  # -----------------------------
+  # PostgreSQL Identity
+  # -----------------------------
+  pg-identity:
+    image: postgres:16
+    container_name: pg-identity
+    environment:
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: app
+      POSTGRES_DB: identitydb
+    ports:
+      - "5433:5432"
+    volumes:
+      - pg_identity_data:/var/lib/postgresql/data
+    networks:
+      - backend
+
+  # -----------------------------
+  # PostgreSQL Tenant
+  # -----------------------------
+  pg-tenant:
+    image: postgres:16
+    container_name: pg-tenant
+    environment:
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: app
+      POSTGRES_DB: tenantdb
+    ports:
+      - "5434:5432"
+    volumes:
+      - pg_tenant_data:/var/lib/postgresql/data
+    networks:
+      - backend
+
+  # -----------------------------
+  # PostgreSQL Project Planning
+  # -----------------------------
+  pg-project:
+    image: postgres:16
+    container_name: pg-project
+    environment:
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: app
+      POSTGRES_DB: projectdb
+    ports:
+      - "5435:5432"
+    volumes:
+      - pg_project_data:/var/lib/postgresql/data
+    networks:
+      - backend
+  # -----------------------------
+  # PostgreSQL Resource
+  # -----------------------------
+  pg-resource:
+    image: postgres:16
+    container_name: pg-resource
+    environment:
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: app
+      POSTGRES_DB: resourcedb
+    ports:
+      - "5436:5432"
+    volumes:
+      - pg_resource_data:/var/lib/postgresql/data
+    networks:
+      - backend
+
+  # -----------------------------
+  # PostgreSQL Cost
+  # -----------------------------
+  pg-cost:
+    image: postgres:16
+    container_name: pg-cost
+    environment:
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: app
+      POSTGRES_DB: costdb
+    ports:
+      - "5437:5432"
+    volumes:
+      - pg_cost_data:/var/lib/postgresql/data
+    networks:
+      - backend
+  
+  pgadmin:
+    image: dpage/pgadmin4
+    container_name: pgadmin
+    restart: always
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@admin.com
+      PGADMIN_DEFAULT_PASSWORD: admin
+    ports:
+      - "5050:80"
+    networks:
+      - backend
+
+
+  # -----------------------------
+  # Identity API
+  # -----------------------------
+  identity.api:
+    build:
+      context: ./src
+      dockerfile: services/identity/Identity.Api/Dockerfile
+    container_name: identity-api
+    environment:
+      ASPNETCORE_URLS: http://+:8080
+      ConnectionStrings__Default: "Host=pg-identity;Port=5432;Database=identitydb;Username=app;Password=app"
+    ports:
+      - "8081:8080"
+    depends_on:
+      - pg-identity
+    networks:
+      - backend
+
+  # -----------------------------
+  # Tenant API
+  # -----------------------------
+  tenant.api:
+    build:
+      context: ./src
+      dockerfile: services/tenant/Tenant.Api/Dockerfile
+    container_name: tenant-api
+    environment:
+      ASPNETCORE_URLS: http://+:8080
+      ConnectionStrings__Default: "Host=pg-tenant;Port=5432;Database=tenantdb;Username=app;Password=app"
+    ports:
+      - "8082:8080"
+    depends_on:
+      - pg-tenant
+    networks:
+      - backend
+
+  # -----------------------------
+  # Project Planning API
+  # -----------------------------
+  project.api:
+    build:
+      context: ./src
+      dockerfile: services/project-planning/ProjectPlanning.Api/Dockerfile
+    container_name: project-api
+    environment:
+      ASPNETCORE_URLS: http://+:8080
+      ConnectionStrings__Default: "Host=pg-project;Port=5432;Database=projectdb;Username=app;Password=app"
+    ports:
+      - "8083:8080"
+    depends_on:
+      - pg-project
+    networks:
+      - backend
+  # -----------------------------
+  # Resource API
+  # -----------------------------
+  resource.api:
+    build:
+      context: ./src
+      dockerfile: services/resource/Resource.Api/Dockerfile
+    container_name: resource-api
+    environment:
+      ASPNETCORE_URLS: http://+:8080
+      ConnectionStrings__Default: "Host=pg-resource;Port=5432;Database=resourcedb;Username=app;Password=app"
+    ports:
+      - "8084:8080"
+    depends_on:
+      - pg-resource
+    networks:
+      - backend
+
+  # -----------------------------
+  # Cost API
+  # -----------------------------
+  cost.api:
+    build:
+      context: ./src
+      dockerfile: services/cost/Cost.Api/Dockerfile
+    container_name: cost-api
+    environment:
+      ASPNETCORE_URLS: http://+:8080
+      ConnectionStrings__Default: "Host=pg-cost;Port=5432;Database=costdb;Username=app;Password=app"
+    ports:
+      - "8085:8080"
+    depends_on:
+      - pg-cost
+    networks:
+      - backend
+
+  # -----------------------------
+  # Gateway
+  # -----------------------------
+  gateway:
+    build:
+      context: ./src
+      dockerfile: gateway/Gateway.Api/Dockerfile
+    container_name: api-gateway
+    environment:
+      ASPNETCORE_URLS: http://+:8080
+    ports:
+      - "8080:8080"
+    depends_on:
+      - identity.api
+      - tenant.api
+      - project.api
+      - resource.api
+      - cost.api
+    networks:
+      - backend
+
+# -----------------------------
+# Volumes
+# -----------------------------
+volumes:
+  pg_identity_data:
+  pg_tenant_data:
+  pg_project_data:
+  pg_resource_data:
+  pg_cost_data:
+
+# -----------------------------
+# Networks
+# -----------------------------
+networks:
+  backend:

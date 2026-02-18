@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="Tenant.Api/Tenant.Api.csproj" />
+  <Project Path="Tenant.Application/Tenant.Application.csproj" />
+  <Project Path="Tenant.Infrastructure/Tenant.Infrastructure.csproj" />
+</Solution>

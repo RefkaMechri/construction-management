@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="Cost.Api/Cost.Api.csproj" />
+  <Project Path="Cost.Application/Cost.Application.csproj" />
+  <Project Path="Cost.Infrastructure/Cost.Infrastructure.csproj" />
+</Solution>
